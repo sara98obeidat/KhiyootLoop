@@ -1,4 +1,5 @@
 import { currentOrderMode, TEST_NOTICE } from "@/config/site";
+import { HideOnDiscover } from "./DiscoverAware";
 import { devMemoryBackendEnabled, supabaseConfigured, devFakeEmailMode } from "@/lib/env";
 
 export function ModeBanner() {
@@ -8,9 +9,12 @@ export function ModeBanner() {
   return (
     <>
       {test && (
-        <div className="test-banner" role="note">
-          {TEST_NOTICE}
-        </div>
+        // The classroom order notice does not apply to the /discover concept test, which has its own disclosures.
+        <HideOnDiscover>
+          <div className="test-banner" role="note">
+            {TEST_NOTICE}
+          </div>
+        </HideOnDiscover>
       )}
       {devMemory && (
         <div className="dev-banner" role="note">

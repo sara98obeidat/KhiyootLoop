@@ -90,12 +90,21 @@ export function RecolorPreview({
   baseId,
   idPrefix = "rp",
   compact = false,
+  showTag = true,
+  label = RECOLOR_LABEL,
+  onStatus,
 }: {
   config: ProductConfiguration;
   /** For saved orders: the base image id stored with the order. */
   baseId?: string | null;
   idPrefix?: string;
   compact?: boolean;
+  /** false = draw no tag at all (the /discover "No tag" option). */
+  showTag?: boolean;
+  /** Disclosure printed on the image. */
+  label?: string;
+  /** Optional: told when the preview has really been drawn, failed, or has no base photo. */
+  onStatus?: (status: "ready" | "error" | "missing", baseId: string | null) => void;
 }) {
   const product = PRODUCTS[config.product];
   const base = baseId === undefined ? findBaseImage(config) : getBaseImageById(baseId);
@@ -131,11 +140,24 @@ export function RecolorPreview({
     if (base && useBasePhoto) prefetchSiblings(base);
   }, [base, useBasePhoto]);
 
-  const status: Status = useBasePhoto ? "ready" : state.key === key ? state.status : "loading";
+  const [photo, setPhoto] = useState<{ src: string; status: Status }>({ src: "", status: "loading" });
+  const photoStatus: Status = base && photo.src === base.src ? photo.status : "loading";
+  const status: Status = useBasePhoto ? photoStatus : state.key === key ? state.status : "loading";
+  const reported = useRef("");
+  const missing = !base || !colour;
+  useEffect(() => {
+    if (!onStatus) return;
+    const s = missing ? "missing" : status === "loading" ? null : status;
+    if (!s) return;
+    const k = `${s}|${base?.id ?? "none"}|${key}`;
+    if (reported.current === k) return;
+    reported.current = k;
+    onStatus(s, base?.id ?? null);
+  }, [onStatus, missing, status, base, key]);
   const tagText = config.tagText || "Your text";
   const description = `${colour?.label ?? config.color} ${product.name.toLowerCase()}, ${stitch?.label.toLowerCase() ?? ""}, ${
     material?.label ?? ""
-  }, with a ${tag?.label.toLowerCase() ?? "tag"} reading: ${config.tagText || "(no text yet)"}. AI-generated concept preview.`;
+  }${showTag ? `, with a ${tag?.label.toLowerCase() ?? "tag"} reading: ${config.tagText || "(no text yet)"}` : ", without a tag"}. AI-generated concept preview.`;
 
   return (
     <div className="concept-preview" data-base-id={base?.id ?? "none"} data-status={status}>
@@ -148,7 +170,18 @@ export function RecolorPreview({
         >
           {useBasePhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={base.src} width={base.width} height={base.height} alt="" />
+            <img
+              src={base.src}
+              width={base.width}
+              height={base.height}
+              alt=""
+              ref={(el) => {
+                // Already loaded from the cache before React attached the handlers.
+                if (el && el.complete && el.naturalWidth > 0 && photo.src !== base.src) setPhoto({ src: base.src, status: "ready" });
+              }}
+              onLoad={() => setPhoto({ src: base.src, status: "ready" })}
+              onError={() => setPhoto({ src: base.src, status: "error" })}
+            />
           ) : (
             <>
               {status !== "ready" && (
@@ -173,9 +206,9 @@ export function RecolorPreview({
           )}
           <svg className="concept-overlay" viewBox={`0 0 ${base.width} ${base.height}`} aria-hidden="true" focusable="false">
             <TagDefs prefix={idPrefix} />
-            <TagGraphic prefix={idPrefix} box={base.tag} material={config.tagMaterial} text={tagText} pad={2} />
+            {showTag && <TagGraphic prefix={idPrefix} box={base.tag} material={config.tagMaterial} text={tagText} pad={2} />}
           </svg>
-          <p className="concept-label">{RECOLOR_LABEL}</p>
+          <p className="concept-label">{label}</p>
         </div>
       ) : (
         <div className="concept-missing" role="status" data-testid="concept-missing">
@@ -191,7 +224,7 @@ export function RecolorPreview({
 
       {!compact && (
         <>
-          <div className="concept-tag-closeup">
+          {showTag && <div className="concept-tag-closeup">
             <p className="small muted">Your tag, enlarged{config.tagText ? "" : " (example text)"}</p>
             <TagCloseUp
               prefix={`${idPrefix}-cu`}
@@ -199,7 +232,7 @@ export function RecolorPreview({
               text={tagText}
               label={`${tag?.label ?? "Tag"} reading: ${config.tagText || "(no text yet)"}`}
             />
-          </div>
+          </div>}
           <DimensionDiagram product={config.product} size={config.size} />
         </>
       )}

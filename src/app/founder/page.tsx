@@ -1,4 +1,5 @@
 import { PreviewCoverage } from "@/components/founder/PreviewCoverage";
+import { ResearchNav } from "@/components/founder/research/Tables";
 import type { Metadata } from "next";
 import { FounderGate } from "@/components/founder/FounderGate";
 import { LogoutButton } from "@/components/founder/FounderActions";
@@ -53,6 +54,7 @@ export default async function FounderDashboard({ searchParams }: { searchParams:
           <LogoutButton />
         </div>
       </div>
+      <ResearchNav current="orders" />
       {session.backend === "memory" && (
         <p className="notice notice-warn small" style={{ marginTop: 12 }}>Development mode: these orders are in temporary memory, not Supabase.</p>
       )}

@@ -18,6 +18,7 @@ function classify(message: string, code?: string): string {
 /** Setup check: says which services are configured and whether the database answers. Never returns secret values. */
 export async function GET() {
   let databaseCheck = "not_checked";
+  let researchDatabaseCheck = "not_checked";
   if (supabaseConfigured()) {
     try {
       const db = supabaseAdmin();
@@ -31,6 +32,17 @@ export async function GET() {
     } catch (e) {
       databaseCheck = classify(e instanceof Error ? e.message : "");
     }
+    try {
+      // /discover research tables (third migration).
+      const { error } = await supabaseAdmin().from("research_sessions").select("session_id", { head: true, count: "exact" });
+      researchDatabaseCheck = error
+        ? classify(error.message ?? "", error.code) === "tables_missing_run_sql_migrations"
+          ? "research_tables_missing_run_discover_research_sql"
+          : classify(error.message ?? "", error.code)
+        : "ok";
+    } catch (e) {
+      researchDatabaseCheck = classify(e instanceof Error ? e.message : "");
+    }
   }
   return json({
     orderMode: currentOrderMode(),
@@ -42,6 +54,7 @@ export async function GET() {
           ? "incomplete (check SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY and APP_SECRET of 32+ characters)"
           : "not_configured",
     databaseCheck,
+    researchDatabaseCheck,
     acknowledgments: acknowledgmentMode(),
     email: acknowledgmentMode() === "manual" ? "off (manual acknowledgments)" : emailConfigured() ? "configured" : "not_configured",
     emailWebhook: env.resendWebhookSecret ? "configured" : "not_configured",

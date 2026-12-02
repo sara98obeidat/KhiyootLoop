@@ -4,7 +4,7 @@ import { PRODUCTS, findOption, type ProductId } from "@/config/catalog";
  * Simple to-scale outline of both sizes, with the chosen one highlighted.
  * This (not the photo) is what shows the physical size difference.
  */
-export function DimensionDiagram({ product, size }: { product: ProductId; size: string }) {
+export function DimensionDiagram({ product, size, chosenLabel }: { product: ProductId; size: string; /** Optional display name for the chosen size. */ chosenLabel?: string }) {
   const p = PRODUCTS[product];
   const chosen = findOption(p.sizes, size) ?? p.sizes[0];
   const largest = p.sizes.reduce((a, b) => (b.dimensionsCm[0] > a.dimensionsCm[0] ? b : a));
@@ -16,8 +16,8 @@ export function DimensionDiagram({ product, size }: { product: ProductId; size: 
   const scale = Math.min((W - pad * 2) / maxW, (H - pad * 2) / maxH);
   const label = (s: typeof chosen) =>
     product === "bag"
-      ? `${s.label}: ${s.dimensionsCm[0]} × ${s.dimensionsCm[1]} cm front, ${s.dimensionsCm[2]} cm deep`
-      : `${s.label}: ${s.dimensionsCm[0]} × ${s.dimensionsCm[1]} cm`;
+      ? `${chosenLabel ?? s.label}: ${s.dimensionsCm[0]} × ${s.dimensionsCm[1]} cm front, ${s.dimensionsCm[2]} cm deep`
+      : `${chosenLabel ?? s.label}: ${s.dimensionsCm[0]} × ${s.dimensionsCm[1]} cm`;
   return (
     <figure className="dim-diagram" aria-label={`Size diagram. ${label(chosen)}.`}>
       <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-hidden="true">
