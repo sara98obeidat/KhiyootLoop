@@ -429,3 +429,6 @@ grant all on public.research_experiment_versions, public.research_sessions, publ
 
 revoke all on function public.research_outcome_rank(text) from public, anon;
 grant execute on function public.research_outcome_rank(text) to service_role;
+
+-- Ask the Supabase data API to see the new tables straight away.
+notify pgrst, 'reload schema';
