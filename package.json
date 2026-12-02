@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:db": "bash scripts/test-db.sh",
     "test:e2e": "node e2e/run.mjs",
+    "test:e2e:discover": "node e2e/discover.mjs",
     "previews:report": "PREVIEW_REPORT_WRITE=1 vitest run tests/unit/previewReport.test.ts"
   },
   "engines": {
@@ -20,6 +21,7 @@
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "exceljs": "^4.4.0",
     "next": "^16.4.6",
     "react": "19.2",
     "react-dom": "19.2",

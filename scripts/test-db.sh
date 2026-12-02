@@ -18,3 +18,4 @@ PSQL=(psql -h /tmp -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q -t -A)
 "${PSQL[@]}" -d kl_test -f "$ROOT/tests/db/supabase-stub.sql"
 for f in "$ROOT"/supabase/migrations/*.sql; do "${PSQL[@]}" -d kl_test -f "$f"; done
 "${PSQL[@]}" -d kl_test -f "$ROOT/tests/db/rls-test.sql" 2>&1 | sed "s/^psql:[^ ]* NOTICE:  /  /" | grep -v "^$"
+"${PSQL[@]}" -d kl_test -f "$ROOT/tests/db/research-rls-test.sql" 2>&1 | sed "s/^psql:[^ ]* NOTICE:  /  /" | grep -v "^$"
