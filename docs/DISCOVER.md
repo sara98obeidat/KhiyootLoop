@@ -21,6 +21,12 @@ already uses.
    `"researchDatabaseCheck": "ok"`. If it says
    `research_tables_missing_run_discover_research_sql`, step 2 has not run.
 
+If saving still says the tables have not been created although step 2 ran:
+`/api/health` shows `supabaseProject`, the id of the Supabase project the live
+site uses. It must match the id in your Supabase dashboard address
+(`supabase.com/dashboard/project/<id>`). If it matches, run
+`notify pgrst, 'reload schema';` in the SQL editor and try again after a minute.
+
 Until step 2 is done, /discover still opens, but saving shows an honest error
 ("the research tables have not been created… Nothing was saved") instead of a
 false success.
